@@ -10,12 +10,12 @@
 using namespace inference_core;
 using namespace detection_6d;
 
-static const std::string refiner_engine_path_ = "/workspace/models/refiner_hwc_dynamic_fp16.engine";
-static const std::string scorer_engine_path_  = "/workspace/models/scorer_hwc_dynamic_fp16.engine";
-static const std::string demo_data_path_      = "/workspace/test_data/mustard0";
+static const std::string refiner_engine_path_ = "./workspace/refiner_hwc_dynamic_fp16.engine";
+static const std::string scorer_engine_path_  = "./workspace/scorer_hwc_dynamic_fp16.engine";
+static const std::string demo_data_path_      = "./test_data/mustard0";
 static const std::string demo_textured_obj_path = demo_data_path_ + "/mesh/textured_simple.obj";
 static const std::string demo_textured_map_path = demo_data_path_ + "/mesh/texture_map.png";
-static const std::string demo_name_             = "mustard";
+static const std::string demo_name_             = "mustard0";
 static const std::string frame_id               = "1581120424100262102";
 static const size_t      refine_itr             = 1;
 
@@ -67,14 +67,14 @@ TEST(foundationpose_test, test)
   cv::cvtColor(regist_plot, regist_plot, cv::COLOR_RGB2BGR);
   auto draw_pose = ConvertPoseMesh2BBox(out_pose, mesh_loader);
   draw3DBoundingBox(intrinsic_in_mat, draw_pose, 480, 640, object_dimension, regist_plot);
-  cv::imwrite("/workspace/test_data/test_foundationpose_plot.png", regist_plot);
+  cv::imwrite("workspace/test_data/test_foundationpose_plot.png", regist_plot);
 
   auto rgb_paths = get_files_in_directory(demo_data_path_ + "/rgb/");
   std::sort(rgb_paths.begin(), rgb_paths.end());
   std::vector<std::string> frame_ids;
   for (const auto &rgb_path : rgb_paths)
   {
-    frame_ids.push_back(rgb_path.stem());
+    frame_ids.push_back(rgb_path.stem().string());
   }
 
   int                  total = frame_ids.size();
@@ -100,7 +100,7 @@ TEST(foundationpose_test, test)
     out_pose = track_pose;
   }
 
-  saveVideo(result_image_sequence, "/workspace/test_data/test_foundationpose_result.mp4");
+  saveVideo(result_image_sequence, "workspace/test_data/test_foundationpose_result.mp4");
 }
 
 TEST(foundationpose_test, speed_register)

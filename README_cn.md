@@ -1,4 +1,50 @@
 # Foundationpose-CPP
+## Win11 + CUDA 12.8 + TensorRT 10.9.0.34 + CUDNN 8.9.7.29
+Thanks to the original author and this repo's (GitHub - wawatt/foundationpose_cpp_windows: [Windows OS 10/11] A TensorRT and C++ based deployment o) author.
+the platform im using is Win11 + CUDA 12.8 + TensorRT 10.9.0.34 + CUDNN 8.9.7.29, so i had to modified a bit cmake and cu file to make it work on my platform.
+### 1. Basic Dependencies
+the origin repo use vcpkg to include the library in need, but I use pre-complied the dlls and cmake instead. BTW, assimp library was complied on vs2022.
+```shell
+git clone GitHub - microsoft/vcpkg: C++ Library Manager for Windows, Linux, and MacOS
+cd vcpkg
+./bootstrap-vcpkg.bat
+./vcpkg.exe install assimp opencv4 eigen3 gtest glog 
+```
+### 2. CV-CUDA -> ppl.cv
+[CV-CUDA](https://github.com/CVCUDA/CV-CUDA.git) currently (2025-07-30) does not support Windows. The main modification in this branch is using ppl.cv instead. Compile ppl.cv:
+```shell
+git clone GitHub - OpenPPL/ppl.cv: ppl.cv is a high-performance image processing library of openPPL supporting
+cd ppl.cv
+mkdir build
+cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../install -DPYBIND11_NOPYTHON=ON -DPPLCV_USE_CUDA=ON -DPPLCV_USE_MSVC_STATIC_RUNTIME=OFF -DCMAKE_CUDA_ARCHITECTURES=89
+cmake --build . --config Release --target ALL_BUILD
+cmake --build . --config Release --target install
+```
+### 3. Compile This Repository
+```shell
+git clone https://github.com/wawatt/foundationpose_cpp.git
+cd foundationpose_cpp
+git submodule init
+git submodule update
+```
+Remove MSVC-unsupported flags -Wextra -Wdeprecated in:
+[easy_deploy_tool\deploy_core](easy_deploy_tool\deploy_core\CMakeLists.txt) and
+[easy_deploy_tool\inference_core\trt_core](easy_deploy_tool\inference_core\trt_core\CMakeLists.txt) 
+```shell
+cd foundationpose_cpp
+mkdir build
+cd build
+cmake .. -G "Visual Studio 16 2019" -A x64 -DPYBIND11_NOPYTHON=ON -DPPLCV_USE_CUDA=ON -DPPLCV_USE_MSVC_STATIC_RUNTIME=OFF -DCMAKE_CUDA_ARCHITECTURES=89
+cmake --build . --config Release --target ALL_BUILD
+```
+### 4. Convert ONNX to TensorRT Models
+[Script](tools\win.md)
+### 5. Run
+```shell
+cd foundationpose_cpp
+"build/bin/Release/simple_tests.exe" --gtest_filter=foundationpose_test.test
+
 ## About this project
 
 该项目基于[nvidia-issac-pose-estimation](https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_pose_estimation)改写，去除了原项目中的复杂依赖，能够使用`FoundationPose`的Python工程[FoundationPose](https://github.com/NVlabs/FoundationPose)导出的onnx模型来做推理，部署应用十分方便。
